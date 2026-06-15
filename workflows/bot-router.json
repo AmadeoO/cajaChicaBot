@@ -1,0 +1,506 @@
+{
+  "name": "bot-router",
+  "nodes": [
+    {
+      "id": "sticky-1",
+      "name": "Nota - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-200, -260],
+      "parameters": {
+        "width": 460,
+        "height": 300,
+        "content": "## Antes de activar\n\n1. Configurar credencial de Telegram (`Telegram Trigger`, `Responder sin acceso`, `Enviar menú principal`)\n2. Configurar credencial de Google Sheets (cuenta de servicio) en todos los nodos `Google Sheets`\n3. El `documentId` ya está completado (`1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs`); solo falta volver a seleccionar la pestaña (`Config`, `Estado`) en cada nodo para que cargue las columnas\n4. Crear la pestaña `Estado` según `docs/SHEETS_SCHEMA.md` (columnas: UserID, Paso, Datos, Última actualización)\n5. Verificar que `Config` tenga la fila `usuarios_autorizados` con los IDs de Telegram separados por coma"
+      }
+    },
+    {
+      "id": "sticky-2",
+      "name": "Nota - Pendientes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1500, -260],
+      "parameters": {
+        "width": 900,
+        "height": 300,
+        "content": "## v1 del bot-router\n\n`cargar-gasto` ya está conectado vía **Execute Workflow** (pegar el ID real del workflow importado en el nodo `Cargar gasto`).\n\nLos 3 nodos `TODO:` restantes son placeholders (NoOp). Cuando se construyan los sub-workflows correspondientes, reemplazar cada uno por un nodo **Execute Workflow** que llame a:\n\n- `cierre-manual`\n- `ver-gastos`\n- `anular-gasto`\n\nVer tabla de workflows en `docs/FLUJOS_N8N.md`."
+      }
+    },
+    {
+      "id": "telegram-trigger",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [-200, 200],
+      "webhookId": "PEGAR_WEBHOOK_ID",
+      "parameters": {
+        "updates": ["message", "callback_query"]
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "PLACEHOLDER",
+          "name": "Telegram Bot - Caja Chica"
+        }
+      }
+    },
+    {
+      "id": "normalizar-entrada",
+      "name": "Normalizar entrada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [60, 200],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const body = $input.item.json;\nconst callback = body.callback_query;\nconst message = body.message;\n\nconst isCallback = !!callback;\nconst from = isCallback ? callback.from : message.from;\nconst chat = isCallback ? callback.message.chat : message.chat;\n\nreturn {\n  userId: from.id,\n  firstName: from.first_name,\n  chatId: chat.id,\n  text: isCallback ? callback.data : (message.text || ''),\n  isCallback,\n  callbackQueryId: isCallback ? callback.id : null,\n  messageId: isCallback ? callback.message.message_id : message.message_id\n};"
+      }
+    },
+    {
+      "id": "leer-config",
+      "name": "Leer Config",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [320, 200],
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Config",
+          "mode": "list",
+          "cachedResultName": "Config"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Clave",
+              "lookupValue": "usuarios_autorizados"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "credentials": {
+        "googleApi": {
+          "id": "PLACEHOLDER",
+          "name": "Google Sheets - Caja Chica"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "chequear-whitelist",
+      "name": "Chequear whitelist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [580, 200],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const entrada = $('Normalizar entrada').item.json;\nconst configRow = $input.item.json;\n\nconst autorizados = (configRow.Valor || '')\n  .toString()\n  .split(',')\n  .map(s => s.trim())\n  .filter(Boolean);\n\nreturn {\n  ...entrada,\n  autorizado: autorizados.includes(String(entrada.userId))\n};"
+      }
+    },
+    {
+      "id": "if-autorizado",
+      "name": "¿Autorizado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [840, 200],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-autorizado",
+              "leftValue": "={{ $json.autorizado }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "responder-sin-acceso",
+      "name": "Responder sin acceso",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1100, 380],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chatId }}",
+        "text": "No tenés acceso. Pedile al admin que te agregue.",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "PLACEHOLDER",
+          "name": "Telegram Bot - Caja Chica"
+        }
+      }
+    },
+    {
+      "id": "leer-estado",
+      "name": "Leer Estado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1100, 80],
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Estado",
+          "mode": "list",
+          "cachedResultName": "Estado"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "UserID",
+              "lookupValue": "={{ $json.userId }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "credentials": {
+        "googleApi": {
+          "id": "PLACEHOLDER",
+          "name": "Google Sheets - Caja Chica"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "determinar-paso",
+      "name": "Determinar paso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1360, 80],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "const entrada = $('Normalizar entrada').item.json;\nconst row = $input.item.json;\n\nconst sinEstado = !row || !row.UserID;\n\nlet datos = {};\ntry {\n  datos = sinEstado ? {} : JSON.parse(row.Datos || '{}');\n} catch (e) {\n  datos = {};\n}\n\nconst esReinicio = entrada.text === '/start' || entrada.text === '/cancelar';\n\nreturn {\n  ...entrada,\n  paso: (sinEstado || esReinicio) ? 'menu_principal' : row.Paso,\n  datos\n};"
+      }
+    },
+    {
+      "id": "router-paso",
+      "name": "Router por paso",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1620, 80],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "outputKey": "menu",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-menu",
+                    "leftValue": "={{ $json.paso }}",
+                    "rightValue": "menu_principal",
+                    "operator": { "type": "string", "operation": "equals" }
+                  },
+                  {
+                    "id": "cond-menu-no-gasto",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "menu_gasto",
+                    "operator": { "type": "string", "operation": "notEquals" }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "cargar_gasto",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-cargar-gasto",
+                    "leftValue": "={{ $json.paso }}",
+                    "rightValue": "cargando_gasto",
+                    "operator": { "type": "string", "operation": "startsWith" }
+                  },
+                  {
+                    "id": "cond-cargar-gasto-inicio",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "menu_gasto",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "or"
+              }
+            },
+            {
+              "outputKey": "cierre",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-cierre",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "/cierre",
+                    "operator": { "type": "string", "operation": "startsWith" }
+                  }
+                ],
+                "combinator": "or"
+              }
+            },
+            {
+              "outputKey": "ver_gastos",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-vergastos-callback",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "menu_vergastos",
+                    "operator": { "type": "string", "operation": "equals" }
+                  },
+                  {
+                    "id": "cond-vergastos-comando",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "/vergastos",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "or"
+              }
+            },
+            {
+              "outputKey": "anular",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cond-anular",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "/anular",
+                    "operator": { "type": "string", "operation": "startsWith" }
+                  }
+                ],
+                "combinator": "or"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": 0
+        }
+      }
+    },
+    {
+      "id": "resetear-estado",
+      "name": "Resetear Estado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1880, -120],
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Estado",
+          "mode": "list",
+          "cachedResultName": "Estado"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": ["UserID"],
+          "value": {
+            "UserID": "={{ $json.userId }}",
+            "Paso": "menu_principal",
+            "Datos": "{}",
+            "Última actualización": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleApi": {
+          "id": "PLACEHOLDER",
+          "name": "Google Sheets - Caja Chica"
+        }
+      }
+    },
+    {
+      "id": "enviar-menu-principal",
+      "name": "Enviar menú principal",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [2140, -120],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Normalizar entrada').item.json.chatId }}",
+        "text": "¿Qué querés registrar?",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Gasto",
+                    "additionalFields": { "callback_data": "menu_gasto" }
+                  },
+                  {
+                    "text": "Cierre",
+                    "additionalFields": { "callback_data": "menu_cierre" }
+                  },
+                  {
+                    "text": "Ver gastos",
+                    "additionalFields": { "callback_data": "menu_vergastos" }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "PLACEHOLDER",
+          "name": "Telegram Bot - Caja Chica"
+        }
+      }
+    },
+    {
+      "id": "cargar-gasto-execute",
+      "name": "Cargar gasto",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [1880, 80],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "PEGAR_ID_WORKFLOW_CARGAR_GASTO",
+          "mode": "list",
+          "cachedResultName": "cargar-gasto"
+        }
+      }
+    },
+    {
+      "id": "todo-cierre-manual",
+      "name": "TODO: Cierre manual",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1880, 240],
+      "parameters": {}
+    },
+    {
+      "id": "todo-ver-gastos",
+      "name": "TODO: Ver gastos",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1880, 400],
+      "parameters": {}
+    },
+    {
+      "id": "todo-anular-gasto",
+      "name": "TODO: Anular gasto",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1880, 560],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [[{ "node": "Normalizar entrada", "type": "main", "index": 0 }]]
+    },
+    "Normalizar entrada": {
+      "main": [[{ "node": "Leer Config", "type": "main", "index": 0 }]]
+    },
+    "Leer Config": {
+      "main": [[{ "node": "Chequear whitelist", "type": "main", "index": 0 }]]
+    },
+    "Chequear whitelist": {
+      "main": [[{ "node": "¿Autorizado?", "type": "main", "index": 0 }]]
+    },
+    "¿Autorizado?": {
+      "main": [
+        [{ "node": "Leer Estado", "type": "main", "index": 0 }],
+        [{ "node": "Responder sin acceso", "type": "main", "index": 0 }]
+      ]
+    },
+    "Leer Estado": {
+      "main": [[{ "node": "Determinar paso", "type": "main", "index": 0 }]]
+    },
+    "Determinar paso": {
+      "main": [[{ "node": "Router por paso", "type": "main", "index": 0 }]]
+    },
+    "Router por paso": {
+      "main": [
+        [{ "node": "Resetear Estado", "type": "main", "index": 0 }],
+        [{ "node": "Cargar gasto", "type": "main", "index": 0 }],
+        [{ "node": "TODO: Cierre manual", "type": "main", "index": 0 }],
+        [{ "node": "TODO: Ver gastos", "type": "main", "index": 0 }],
+        [{ "node": "TODO: Anular gasto", "type": "main", "index": 0 }]
+      ]
+    },
+    "Resetear Estado": {
+      "main": [[{ "node": "Enviar menú principal", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

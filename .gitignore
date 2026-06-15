@@ -1,0 +1,5 @@
+node_modules/
+.env
+.env.*
+*.log
+.claude/skills/n8n-skills-main/
