@@ -24,7 +24,29 @@
 3. Copiar el ID de la URL (se usa en los nodos de Google Sheets de n8n)
 4. Agregar al menos una obra en pestaña Obras con estado `activa`
 
-## 4. n8n — Self-hosted en Oracle Cloud Free Tier
+## 4. n8n local (Windows, para pruebas) — Docker + ngrok
+
+### Primera vez
+```
+docker run -d --name n8n -p 5678:5678 -v n8n_data:/home/node/.n8n n8nio/n8n
+docker update --restart unless-stopped n8n
+```
+Abrir http://localhost:5678 y completar el setup inicial (crear usuario/contraseña).
+
+### Cada vez que se reinicia la PC
+```
+docker start n8n
+ngrok http 5678
+```
+Ngrok da una URL nueva tipo `https://abc123.ngrok-free.app` — actualizar el webhook en el nodo Telegram Trigger de `bot-router`.
+
+### Arranque automático
+- Docker Desktop: Settings → General → "Start Docker Desktop when you log in" ✓
+- Con `--restart unless-stopped` el contenedor `n8n` arranca solo cuando Docker arranca
+
+> Esta configuración es solo para pruebas locales. Para producción 24/7 ver sección 5 (Oracle Cloud).
+
+## 5. n8n — Self-hosted en Oracle Cloud Free Tier
 
 1. Crear cuenta en [Oracle Cloud](https://cloud.oracle.com) (Free Tier — no caduca)
 2. Crear una VM "Always Free" (Ampere A1, 1-4 OCPU / 6-24 GB RAM según disponibilidad)

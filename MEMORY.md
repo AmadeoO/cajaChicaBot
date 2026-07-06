@@ -4,15 +4,14 @@
 
 ## Estado actual
 
-`bot-router` y `cargar-gasto` ya fueron importados a n8n Cloud y conectados entre sí (nodo "Cargar gasto" tipo Execute Workflow → workflow "cargar-gasto"). El trial de n8n Cloud se terminó (29/06/2026): el Telegram Trigger tira "Your trial has ended". Aún no se probó el flujo end-to-end. Decisión: migrar a n8n LOCAL con Docker + ngrok para seguir probando gratis ahora; Oracle Cloud (self-hosted 24/7) queda para más adelante, sin cambios.
+n8n local corriendo en Windows con Docker + ngrok. Falta importar los workflows, asignar credenciales y probar el flujo end-to-end desde Telegram.
 
-## Última sesión (29/06/2026)
+## Última sesión (06/07/2026)
 
-- Se confirmó que `bot-router` y `cargar-gasto` están conectados correctamente vía nodo Execute Workflow (aunque el JSON local en `workflows/bot-router.json` quedó desactualizado con el placeholder `PEGAR_ID_WORKFLOW_CARGAR_GASTO` — en la instancia real de n8n Cloud sí estaba bien seteado)
-- El trial de n8n Cloud terminó, bloqueando el Telegram Trigger
-- Se decidió migrar a n8n local (Docker) + ngrok para pruebas, en vez de saltar directo a Oracle Cloud
-- Se armó un prompt autocontenido para que el usuario haga la instalación manual (Docker, ngrok, recrear credenciales, reimportar workflows) con otra herramienta (Gemini) y ahorrar tokens en esta sesión — guardado en scratchpad, no en el repo
-- Pendiente: el usuario vuelve a reportar resultado/errores de la instalación local para retomar juntos
+- Se instaló ngrok en Windows 11 y quedó corriendo junto con n8n (Docker) y Docker Desktop
+- `docker update --restart unless-stopped n8n` aplicado — el contenedor arranca automático con Docker
+- Comandos de reinicio y setup local documentados en `docs/SETUP.md` (sección 4)
+- Próximo paso inmediato: importar `bot-router.json` + `cargar-gasto.json` en n8n local, asignar credenciales, y pegar la URL de ngrok en el nodo Telegram Trigger
 
 ## Sesión anterior (15/06/2026)
 
@@ -29,7 +28,7 @@
 
 ## Próximos pasos
 
-- [ ] Terminar instalación local de n8n (Docker + ngrok), recrear credenciales (Telegram API, Google Sheets OAuth2) y reimportar `bot-router.json` + `cargar-gasto.json` — el usuario lo está haciendo de forma manual con Gemini para ahorrar tokens, falta que reporte resultado/errores
+- [ ] Importar `bot-router.json` y `cargar-gasto.json` en n8n local, asignar credenciales (Telegram API + Google Sheets OAuth2) en cada nodo, pegar la URL de ngrok en el Telegram Trigger y conectar ambos workflows (ID de `cargar-gasto` en nodo "Cargar gasto" de `bot-router`)
 - [ ] Probar el flujo completo de carga de gasto end-to-end en Telegram (local)
 - [ ] Construir `cierre-manual`, `ver-gastos`, `anular-gasto` (placeholders restantes)
 - [ ] Levantar VM en Oracle Cloud y correr n8n con Docker (pasar de trial a self-hosted, habilita API/MCP completo)
