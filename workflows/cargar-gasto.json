@@ -2,48 +2,50 @@
   "name": "cargar-gasto",
   "nodes": [
     {
-      "id": "sticky-1",
+      "parameters": {
+        "content": "## Antes de activar\n\n1. Configurar credencial de Telegram (`Enviar mensaje`) y de Google Sheets (cuenta de servicio) en todos los nodos `Google Sheets`\n2. El `documentId` ya está completado (`1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs`); solo falta volver a seleccionar las pestañas (`Config`, `Obras`, `Gastos`, `Estado`) en cada nodo\n3. En `bot-router`, pegar el ID de este workflow en el nodo `Cargar gasto` (Execute Workflow)\n4. Verificar que `Config` tenga la fila `categorias_facturado` con categorías separadas por coma, y que `Obras` tenga al menos una fila con `Estado = activa`",
+        "height": 320,
+        "width": 480
+      },
+      "id": "6af10924-609e-474a-a26c-477022e08227",
       "name": "Nota - Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-200, -260],
-      "parameters": {
-        "width": 480,
-        "height": 320,
-        "content": "## Antes de activar\n\n1. Configurar credencial de Telegram (`Enviar mensaje`) y de Google Sheets (cuenta de servicio) en todos los nodos `Google Sheets`\n2. El `documentId` ya está completado (`1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs`); solo falta volver a seleccionar las pestañas (`Config`, `Obras`, `Gastos`, `Estado`) en cada nodo\n3. En `bot-router`, pegar el ID de este workflow en el nodo `Cargar gasto` (Execute Workflow)\n4. Verificar que `Config` tenga la fila `categorias_facturado` con categorías separadas por coma, y que `Obras` tenga al menos una fila con `Estado = activa`"
-      }
+      "position": [
+        3104,
+        -3056
+      ]
     },
     {
-      "id": "sticky-2",
+      "parameters": {
+        "content": "## Cómo funciona\n\nEsta es la versión v1: cada ejecución relee `Config`, `Obras` y `Gastos` para tener siempre datos frescos (categorías, obras activas, próximo ID).\n\n`Procesar paso` es una máquina de estados: según `paso` (y `text` del mensaje/botón) decide:\n- el próximo `paso` y `datos` acumulados\n- el mensaje + botones a enviar\n- si hay que `guardar` (escribir fila en `Gastos`) o `cancelar`\n\nPasos: `cargando_gasto_tipo` → `categoria` (si Facturado) → `monto` → `descripcion` → `obra` → `confirmacion`.",
+        "height": 320,
+        "width": 620
+      },
+      "id": "61854c47-561e-469e-b173-0b3c9153c105",
       "name": "Nota - Flujo",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [1700, -260],
-      "parameters": {
-        "width": 620,
-        "height": 320,
-        "content": "## Cómo funciona\n\nEsta es la versión v1: cada ejecución relee `Config`, `Obras` y `Gastos` para tener siempre datos frescos (categorías, obras activas, próximo ID).\n\n`Procesar paso` es una máquina de estados: según `paso` (y `text` del mensaje/botón) decide:\n- el próximo `paso` y `datos` acumulados\n- el mensaje + botones a enviar\n- si hay que `guardar` (escribir fila en `Gastos`) o `cancelar`\n\nPasos: `cargando_gasto_tipo` → `categoria` (si Facturado) → `monto` → `descripcion` → `obra` → `confirmacion`."
-      }
+      "position": [
+        4096,
+        -3104
+      ]
     },
     {
-      "id": "trigger",
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "1e5fe7af-4ca5-4ea4-81b5-d19e4d1ef047",
       "name": "Execute Workflow Trigger",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
-      "position": [-200, 200],
-      "parameters": {
-        "inputSource": "passthrough"
-      }
+      "position": [
+        2800,
+        -1888
+      ]
     },
     {
-      "id": "leer-categorias",
-      "name": "Leer Categorias",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [60, 200],
       "parameters": {
-        "authentication": "serviceAccount",
-        "operation": "read",
         "documentId": {
           "__rl": true,
           "value": "1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs",
@@ -51,9 +53,10 @@
         },
         "sheetName": {
           "__rl": true,
-          "value": "Config",
+          "value": 880622719,
           "mode": "list",
-          "cachedResultName": "Config"
+          "cachedResultName": "Config",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs/edit#gid=880622719"
         },
         "filtersUI": {
           "values": [
@@ -67,92 +70,101 @@
           "returnFirstMatch": true
         }
       },
-      "credentials": {
-        "googleApi": {
-          "id": "PLACEHOLDER",
-          "name": "Google Sheets - Caja Chica"
-        }
-      },
-      "alwaysOutputData": true
-    },
-    {
-      "id": "leer-obras",
-      "name": "Leer Obras",
+      "id": "7150b272-ca35-4be1-90b1-eca8e268dd98",
+      "name": "Leer Categorias",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [320, 200],
-      "parameters": {
-        "authentication": "serviceAccount",
-        "operation": "read",
-        "documentId": {
-          "__rl": true,
-          "value": "1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs",
-          "mode": "id"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "Obras",
-          "mode": "list",
-          "cachedResultName": "Obras"
-        },
-        "options": {}
-      },
+      "position": [
+        3072,
+        -1888
+      ],
+      "alwaysOutputData": true,
       "credentials": {
-        "googleApi": {
-          "id": "PLACEHOLDER",
-          "name": "Google Sheets - Caja Chica"
+        "googleSheetsOAuth2Api": {
+          "id": "gRJcUVie4q0FSUYw",
+          "name": "Google Sheets account"
         }
-      },
-      "alwaysOutputData": true
-    },
-    {
-      "id": "leer-gastos",
-      "name": "Leer Gastos",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [580, 200],
-      "parameters": {
-        "authentication": "serviceAccount",
-        "operation": "read",
-        "documentId": {
-          "__rl": true,
-          "value": "1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs",
-          "mode": "id"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "Gastos",
-          "mode": "list",
-          "cachedResultName": "Gastos"
-        },
-        "options": {}
-      },
-      "credentials": {
-        "googleApi": {
-          "id": "PLACEHOLDER",
-          "name": "Google Sheets - Caja Chica"
-        }
-      },
-      "alwaysOutputData": true
-    },
-    {
-      "id": "procesar-paso",
-      "name": "Procesar paso",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [840, 200],
-      "parameters": {
-        "mode": "runOnceForEachItem",
-        "language": "javaScript",
-        "jsCode": "const entrada = $('Execute Workflow Trigger').item.json;\nconst categoriasRaw = ($('Leer Categorias').item.json.Valor || '').toString();\nconst categorias = categoriasRaw.split(',').map(s => s.trim()).filter(Boolean);\nconst obras = $('Leer Obras').all()\n  .map(i => i.json)\n  .filter(o => (o.Estado || '').toString().toLowerCase() === 'activa');\nconst totalGastos = $('Leer Gastos').all().length;\n\nconst paso = entrada.paso;\nconst text = entrada.text;\nlet datos = entrada.datos || {};\n\nlet nuevoPaso = paso;\nlet mensaje = '';\nlet tecladoRows = null;\nlet accion = 'continuar';\nlet filaGasto = null;\n\nconst botonTipo = () => ([{\n  row: { buttons: [\n    { text: 'Facturado', additionalFields: { callback_data: 'gasto_tipo_facturado' } },\n    { text: 'No facturado', additionalFields: { callback_data: 'gasto_tipo_nofacturado' } }\n  ] }\n}]);\n\nconst botonesCategoria = () => categorias.map((c, i) => ({\n  row: { buttons: [{ text: c, additionalFields: { callback_data: `gasto_cat_${i}` } }] }\n}));\n\nconst botonesObra = () => {\n  const rows = obras.map((o, i) => ({\n    row: { buttons: [{ text: o.Nombre, additionalFields: { callback_data: `gasto_obra_${i}` } }] }\n  }));\n  rows.push({ row: { buttons: [{ text: 'Gasto general', additionalFields: { callback_data: 'gasto_obra_general' } }] } });\n  return rows;\n};\n\nconst resumenYConfirmacion = () => {\n  mensaje = `Revisá los datos:\\n\\nTipo: ${datos.tipo}\\n` +\n    (datos.categoria ? `Categoría: ${datos.categoria}\\n` : '') +\n    (datos.descripcion ? `Descripción: ${datos.descripcion}\\n` : '') +\n    `Monto: $${datos.monto}\\n` +\n    `Obra: ${datos.obra}\\n\\n¿Confirmás?`;\n  tecladoRows = [{\n    row: { buttons: [\n      { text: 'Confirmar', additionalFields: { callback_data: 'gasto_confirmar' } },\n      { text: 'Cancelar', additionalFields: { callback_data: 'gasto_cancelar' } }\n    ] }\n  }];\n  nuevoPaso = 'cargando_gasto_confirmacion';\n};\n\nswitch (paso) {\n  case 'menu_principal':\n  default: {\n    datos = {};\n    mensaje = '¿Es un gasto facturado o no facturado?';\n    tecladoRows = botonTipo();\n    nuevoPaso = 'cargando_gasto_tipo';\n    break;\n  }\n  case 'cargando_gasto_tipo': {\n    if (text === 'gasto_tipo_facturado') {\n      datos.tipo = 'Facturado';\n      if (categorias.length) {\n        mensaje = 'Elegí la categoría:';\n        tecladoRows = botonesCategoria();\n        nuevoPaso = 'cargando_gasto_categoria';\n      } else {\n        mensaje = 'No hay categorías configuradas. Escribí una descripción del gasto:';\n        nuevoPaso = 'cargando_gasto_descripcion';\n      }\n    } else if (text === 'gasto_tipo_nofacturado') {\n      datos.tipo = 'No facturado';\n      mensaje = 'Escribí una descripción del gasto:';\n      nuevoPaso = 'cargando_gasto_descripcion';\n    } else {\n      mensaje = 'Tocá uno de los botones: ¿Facturado o No facturado?';\n      tecladoRows = botonTipo();\n    }\n    break;\n  }\n  case 'cargando_gasto_categoria': {\n    const idx = parseInt((text || '').replace('gasto_cat_', ''), 10);\n    if (!isNaN(idx) && categorias[idx]) {\n      datos.categoria = categorias[idx];\n      mensaje = 'Ingresá el monto (solo números):';\n      nuevoPaso = 'cargando_gasto_monto';\n    } else {\n      mensaje = 'Elegí una categoría de la lista:';\n      tecladoRows = botonesCategoria();\n    }\n    break;\n  }\n  case 'cargando_gasto_monto': {\n    const monto = Number((text || '').replace(',', '.').trim());\n    if (!text || isNaN(monto) || monto <= 0) {\n      mensaje = 'Ese monto no es válido. Ingresá solo el número, ej: 12400';\n    } else {\n      datos.monto = monto;\n      if (datos.tipo === 'Facturado') {\n        mensaje = 'Escribí una descripción (opcional) o tocá Omitir:';\n        tecladoRows = [{ row: { buttons: [{ text: 'Omitir', additionalFields: { callback_data: 'gasto_desc_omitir' } }] } }];\n        nuevoPaso = 'cargando_gasto_descripcion';\n      } else {\n        mensaje = 'Elegí la obra:';\n        tecladoRows = botonesObra();\n        nuevoPaso = 'cargando_gasto_obra';\n      }\n    }\n    break;\n  }\n  case 'cargando_gasto_descripcion': {\n    if (datos.tipo === 'No facturado') {\n      if (!text || !text.trim()) {\n        mensaje = 'La descripción es obligatoria para gastos no facturados. Escribila:';\n      } else {\n        datos.descripcion = text.trim();\n        mensaje = 'Ingresá el monto (solo números):';\n        nuevoPaso = 'cargando_gasto_monto';\n      }\n    } else {\n      datos.descripcion = (text === 'gasto_desc_omitir') ? '' : (text || '').trim();\n      mensaje = 'Elegí la obra:';\n      tecladoRows = botonesObra();\n      nuevoPaso = 'cargando_gasto_obra';\n    }\n    break;\n  }\n  case 'cargando_gasto_obra': {\n    if (text === 'gasto_obra_general') {\n      datos.obra = 'Gasto general';\n      resumenYConfirmacion();\n    } else {\n      const idx = parseInt((text || '').replace('gasto_obra_', ''), 10);\n      if (!isNaN(idx) && obras[idx]) {\n        datos.obra = obras[idx].Nombre;\n        resumenYConfirmacion();\n      } else {\n        mensaje = 'Elegí una obra de la lista:';\n        tecladoRows = botonesObra();\n      }\n    }\n    break;\n  }\n  case 'cargando_gasto_confirmacion': {\n    if (text === 'gasto_confirmar') {\n      const ahora = new Date();\n      const id = String(totalGastos + 1).padStart(3, '0');\n      filaGasto = {\n        ID: id,\n        Fecha: ahora.toLocaleDateString('es-AR'),\n        Hora: ahora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),\n        Tipo: datos.tipo,\n        'Categoría': datos.categoria || '',\n        'Descripción': datos.descripcion || '',\n        Monto: datos.monto,\n        Obra: datos.obra,\n        Usuario: entrada.firstName,\n        UserID: entrada.userId,\n        Estado: 'confirmado'\n      };\n      mensaje = 'Gasto registrado ✅';\n      datos = {};\n      nuevoPaso = 'menu_principal';\n      accion = 'guardar';\n    } else if (text === 'gasto_cancelar') {\n      mensaje = 'Carga cancelada.';\n      datos = {};\n      nuevoPaso = 'menu_principal';\n      accion = 'cancelar';\n    } else {\n      resumenYConfirmacion();\n    }\n    break;\n  }\n}\n\nreturn {\n  userId: entrada.userId,\n  chatId: entrada.chatId,\n  paso: nuevoPaso,\n  datos,\n  mensaje,\n  tecladoRows,\n  accion,\n  filaGasto\n};"
       }
     },
     {
-      "id": "if-guardar",
-      "name": "¿Guardar en Gastos?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [1100, 200],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 818936680,
+          "mode": "list",
+          "cachedResultName": "Obras",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs/edit#gid=818936680"
+        },
+        "options": {}
+      },
+      "id": "246bda69-1f13-40e6-9f62-6b3b5ce5c34a",
+      "name": "Leer Obras",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3328,
+        -1888
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gRJcUVie4q0FSUYw",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Gastos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "58088068-5e21-4879-8f82-82bd168495f4",
+      "name": "Leer Gastos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3584,
+        -1888
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gRJcUVie4q0FSUYw",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const entrada = $('Execute Workflow Trigger').item.json;\nconst categoriasRaw = ($('Categorias Resueltas').item.json.categoriasCache || '').toString();\nconst categorias = categoriasRaw.split(',').map(s => s.trim()).filter(Boolean);\nconst obras = $('Obras Resueltas').item.json.obrasCache || [];\nconst totalGastos = $('Leer Gastos').all().length;\n\nconst paso = entrada.paso;\nconst text = entrada.text;\nlet datos = entrada.datos || {};\n\nlet nuevoPaso = paso;\nlet mensaje = '';\nlet tecladoRows = null;\nlet accion = 'continuar';\nlet filaGasto = null;\n\nconst botonTipo = () => [[\n  { text: 'Facturado', callback_data: 'facturado' },\n  { text: 'No facturado', callback_data: 'no_facturado' }\n]];\n\nconst botonesCategoria = () => categorias.map((c, i) => [\n  { text: c, callback_data: `gasto_cat_${i}` }\n]);\n\nconst botonesObra = () => {\n  const rows = obras.map((o, i) => [\n    { text: o.Nombre, callback_data: `gasto_obra_${i}` }\n  ]);\n  rows.push([{ text: 'Gasto general', callback_data: 'gasto_obra_general' }]);\n  return rows;\n};\n\nconst resumenYConfirmacion = () => {\n  mensaje = `Revisá los datos:\\n\\nTipo: ${datos.tipo}\\n` +\n    (datos.categoria ? `Categoría: ${datos.categoria}\\n` : '') +\n    (datos.descripcion ? `Descripción: ${datos.descripcion}\\n` : '') +\n    `Monto: $${datos.monto}\\n` +\n    `Obra: ${datos.obra}\\n\\n¿Confirmás?`;\n  tecladoRows = [[\n    { text: 'Confirmar', callback_data: 'gasto_confirmar' },\n    { text: 'Cancelar', callback_data: 'gasto_cancelar' }\n  ]];\n  nuevoPaso = 'cargando_gasto_confirmacion';\n};\n\nswitch (paso) {\n  case 'menu_principal':\n  default: {\n    datos = {};\n    mensaje = '¿Es un gasto facturado o no facturado?';\n    tecladoRows = botonTipo();\n    nuevoPaso = 'cargando_gasto_tipo';\n    break;\n  }\n  case 'cargando_gasto_tipo': {\n    if (text === 'facturado') {\n      datos.tipo = 'Facturado';\n      if (categorias.length) {\n        mensaje = 'Elegí la categoría:';\n        tecladoRows = botonesCategoria();\n        nuevoPaso = 'cargando_gasto_categoria';\n      } else {\n        mensaje = 'No hay categorías configuradas. Escribí una descripción del gasto:';\n        nuevoPaso = 'cargando_gasto_descripcion';\n      }\n    } else if (text === 'no_facturado') {\n      datos.tipo = 'No facturado';\n      mensaje = 'Escribí una descripción del gasto:';\n      nuevoPaso = 'cargando_gasto_descripcion';\n    } else {\n      mensaje = 'Tocá uno de los botones: ¿Facturado o No facturado?';\n      tecladoRows = botonTipo();\n    }\n    break;\n  }\n  case 'cargando_gasto_categoria': {\n    const idx = parseInt((text || '').replace('gasto_cat_', ''), 10);\n    if (!isNaN(idx) && categorias[idx]) {\n      datos.categoria = categorias[idx];\n      mensaje = 'Ingresá el monto (solo números):';\n      nuevoPaso = 'cargando_gasto_monto';\n    } else {\n      mensaje = 'Elegí una categoría de la lista:';\n      tecladoRows = botonesCategoria();\n    }\n    break;\n  }\n  case 'cargando_gasto_monto': {\n    const monto = Number((text || '').replace(',', '.').trim());\n    if (!text || isNaN(monto) || monto <= 0) {\n      mensaje = 'Ese monto no es válido. Ingresá solo el número, ej: 12400';\n    } else {\n      datos.monto = monto;\n      if (datos.tipo === 'Facturado') {\n        mensaje = 'Escribí una descripción (opcional) o tocá Omitir:';\n        tecladoRows = [[{ text: 'Omitir', callback_data: 'gasto_desc_omitir' }]];\n        nuevoPaso = 'cargando_gasto_descripcion';\n      } else {\n        mensaje = 'Elegí la obra:';\n        tecladoRows = botonesObra();\n        nuevoPaso = 'cargando_gasto_obra';\n      }\n    }\n    break;\n  }\n  case 'cargando_gasto_descripcion': {\n    if (datos.tipo === 'No facturado') {\n      if (!text || !text.trim()) {\n        mensaje = 'La descripción es obligatoria para gastos no facturados. Escribila:';\n      } else {\n        datos.descripcion = text.trim();\n        mensaje = 'Ingresá el monto (solo números):';\n        nuevoPaso = 'cargando_gasto_monto';\n      }\n    } else {\n      datos.descripcion = (text === 'gasto_desc_omitir') ? '' : (text || '').trim();\n      mensaje = 'Elegí la obra:';\n      tecladoRows = botonesObra();\n      nuevoPaso = 'cargando_gasto_obra';\n    }\n    break;\n  }\n  case 'cargando_gasto_obra': {\n    if (text === 'gasto_obra_general') {\n      datos.obra = 'Gasto general';\n      resumenYConfirmacion();\n    } else {\n      const idx = parseInt((text || '').replace('gasto_obra_', ''), 10);\n      if (!isNaN(idx) && obras[idx]) {\n        datos.obra = obras[idx].Nombre;\n        resumenYConfirmacion();\n      } else {\n        mensaje = 'Elegí una obra de la lista:';\n        tecladoRows = botonesObra();\n      }\n    }\n    break;\n  }\n  case 'cargando_gasto_confirmacion': {\n    if (text === 'gasto_confirmar') {\n      const ahora = new Date();\n      const id = String(totalGastos + 1).padStart(3, '0');\n      filaGasto = {\n        ID: id,\n        Fecha: ahora.toLocaleDateString('es-AR'),\n        Hora: ahora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),\n        Tipo: datos.tipo,\n        'Categoría': datos.categoria || '',\n        'Descripción': datos.descripcion || '',\n        Monto: datos.monto,\n        Obra: datos.obra,\n        Usuario: entrada.firstName,\n        UserID: entrada.userId,\n        Estado: 'confirmado'\n      };\n      mensaje = 'Gasto registrado ✅';\n      datos = {};\n      nuevoPaso = 'menu_principal';\n      accion = 'guardar';\n    } else if (text === 'gasto_cancelar') {\n      mensaje = 'Carga cancelada.';\n      datos = {};\n      nuevoPaso = 'menu_principal';\n      accion = 'cancelar';\n    } else {\n      resumenYConfirmacion();\n    }\n    break;\n  }\n}\n\nreturn {\n  userId: entrada.userId,\n  chatId: entrada.chatId,\n  paso: nuevoPaso,\n  datos,\n  mensaje,\n  tecladoRows,\n  accion,\n  filaGasto\n};"
+      },
+      "id": "8856730e-82c9-4b22-b830-a018732f5230",
+      "name": "Procesar paso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3840,
+        -1888
+      ]
+    },
+    {
       "parameters": {
         "conditions": {
           "options": {
@@ -166,21 +178,27 @@
               "id": "cond-guardar",
               "leftValue": "={{ $json.accion }}",
               "rightValue": "guardar",
-              "operator": { "type": "string", "operation": "equals" }
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
             }
           ],
           "combinator": "and"
-        }
-      }
+        },
+        "options": {}
+      },
+      "id": "8a6a6e24-4a0d-44f3-a7a7-b225a0d488bc",
+      "name": "¿Guardar en Gastos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4160,
+        -1888
+      ]
     },
     {
-      "id": "append-gastos",
-      "name": "Append Gastos",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [1360, 80],
       "parameters": {
-        "authentication": "serviceAccount",
         "operation": "append",
         "documentId": {
           "__rl": true,
@@ -189,9 +207,10 @@
         },
         "sheetName": {
           "__rl": true,
-          "value": "Gastos",
+          "value": "gid=0",
           "mode": "list",
-          "cachedResultName": "Gastos"
+          "cachedResultName": "Gastos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -207,25 +226,131 @@
             "Usuario": "={{ $json.filaGasto.Usuario }}",
             "UserID": "={{ $json.filaGasto.UserID }}",
             "Estado": "={{ $json.filaGasto.Estado }}"
-          }
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hora",
+              "displayName": "Hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipo",
+              "displayName": "Tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Categoría",
+              "displayName": "Categoría",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Descripción",
+              "displayName": "Descripción",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Monto",
+              "displayName": "Monto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Obra",
+              "displayName": "Obra",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Usuario",
+              "displayName": "Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "UserID",
+              "displayName": "UserID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         },
         "options": {}
       },
+      "id": "d4a661b0-16df-4a42-bc30-03701b0cc266",
+      "name": "Append Gastos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4448,
+        -2096
+      ],
       "credentials": {
-        "googleApi": {
-          "id": "PLACEHOLDER",
-          "name": "Google Sheets - Caja Chica"
+        "googleSheetsOAuth2Api": {
+          "id": "gRJcUVie4q0FSUYw",
+          "name": "Google Sheets account"
         }
       }
     },
     {
-      "id": "guardar-estado",
-      "name": "Guardar Estado",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [1360, 320],
       "parameters": {
-        "authentication": "serviceAccount",
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
@@ -234,84 +359,482 @@
         },
         "sheetName": {
           "__rl": true,
-          "value": "Estado",
+          "value": 1667345634,
           "mode": "list",
-          "cachedResultName": "Estado"
+          "cachedResultName": "Estado",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_BMjycETLIpPhjQXHc4dFKkCa5fg7gYuvs7GejXYrYs/edit#gid=1667345634"
         },
         "columns": {
           "mappingMode": "defineBelow",
-          "matchingColumns": ["UserID"],
           "value": {
             "UserID": "={{ $('Procesar paso').item.json.userId }}",
             "Paso": "={{ $('Procesar paso').item.json.paso }}",
             "Datos": "={{ JSON.stringify($('Procesar paso').item.json.datos) }}",
             "Última actualización": "={{ $now.toISO() }}"
-          }
+          },
+          "matchingColumns": [
+            "UserID"
+          ],
+          "schema": [
+            {
+              "id": "UserID",
+              "displayName": "UserID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Paso",
+              "displayName": "Paso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Datos",
+              "displayName": "Datos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Última actualización",
+              "displayName": "Última actualización",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         },
         "options": {}
       },
+      "id": "adafd648-1d75-4b9f-82c9-09c727600f7b",
+      "name": "Guardar Estado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4656,
+        -1808
+      ],
       "credentials": {
-        "googleApi": {
-          "id": "PLACEHOLDER",
-          "name": "Google Sheets - Caja Chica"
+        "googleSheetsOAuth2Api": {
+          "id": "gRJcUVie4q0FSUYw",
+          "name": "Google Sheets account"
         }
       }
     },
     {
-      "id": "enviar-mensaje",
-      "name": "Enviar mensaje",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "position": [1620, 200],
       "parameters": {
-        "resource": "message",
-        "operation": "sendMessage",
-        "chatId": "={{ $('Procesar paso').item.json.chatId }}",
-        "text": "={{ $('Procesar paso').item.json.mensaje }}",
-        "replyMarkup": "={{ $('Procesar paso').item.json.tecladoRows ? 'inlineKeyboard' : 'none' }}",
-        "inlineKeyboard": {
-          "rows": "={{ $('Procesar paso').item.json.tecladoRows || [] }}"
-        },
-        "additionalFields": {}
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8601659216:AAFGY101wPdDThDTL_LjGol4KlVKTMSEzLQ/sendMessage",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.payload }}",
+        "options": {}
       },
-      "credentials": {
-        "telegramApi": {
-          "id": "PLACEHOLDER",
-          "name": "Telegram Bot - Caja Chica"
-        }
-      }
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        5120,
+        -1776
+      ],
+      "id": "f7bc4039-d78a-4645-b7c4-5e9954a4b2c3",
+      "name": "Enviar Mensaje"
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $('Procesar paso').item.json;\nreturn {\n  payload: JSON.stringify({\n    chat_id: p.chatId,\n    text: p.mensaje,\n    reply_markup: { inline_keyboard: p.tecladoRows || [] }\n  })\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4864,
+        -1808
+      ],
+      "id": "f6d3e1e3-0c52-40d0-81e8-edd1bc6f3ff4",
+      "name": "Armar payload"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const cache = $getWorkflowStaticData('global');\nconst TTL_MS = 5 * 60 * 1000; // 5 minutos\nconst c = cache.categorias;\nconst fresca = !!(c && (Date.now() - c.ts) < TTL_MS);\nreturn {\n  ...$json,\n  _categoriasFrescas: fresca,\n  categoriasCache: fresca ? c.valor : null\n};"
+      },
+      "id": "87df526d-e9d0-4852-be1d-2565e438b4f2",
+      "name": "Cache Categorias?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3072,
+        -2048
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-fresca",
+              "leftValue": "={{ $json._categoriasFrescas }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "59a139a2-761d-4c83-96c9-c7339e2782be",
+      "name": "¿Categorias fresca?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3328,
+        -2048
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const cache = $getWorkflowStaticData('global');\nconst valor = ($json.Valor || '').toString();\ncache.categorias = { valor, ts: Date.now() };\nconst original = $('Cache Categorias?').item.json;\nreturn { ...original, categoriasCache: valor };"
+      },
+      "id": "77093661-b588-45fc-b63e-06e5301c0486",
+      "name": "Guardar Cache Categorias",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3584,
+        -1968
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4476048b-e58d-4fca-a460-d9a7fae227a1",
+      "name": "Categorias Resueltas",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3840,
+        -2048
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const cache = $getWorkflowStaticData('global');\nconst TTL_MS = 5 * 60 * 1000; // 5 minutos\nconst c = cache.obras;\nconst fresca = !!(c && (Date.now() - c.ts) < TTL_MS);\nreturn {\n  ...$json,\n  _obrasFrescas: fresca,\n  obrasCache: fresca ? c.valor : null\n};"
+      },
+      "id": "219655fd-66a3-43ab-94b6-f644143891e2",
+      "name": "Cache Obras?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4096,
+        -2048
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-fresca",
+              "leftValue": "={{ $json._obrasFrescas }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ec43d35b-efa3-40b2-ab18-eca9dca032a5",
+      "name": "¿Obras fresca?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4352,
+        -2048
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cache = $getWorkflowStaticData('global');\nconst activas = $input.all()\n  .map(i => i.json)\n  .filter(o => (o.Estado || '').toString().toLowerCase() === 'activa');\ncache.obras = { valor: activas, ts: Date.now() };\nconst original = $('Cache Obras?').item.json;\nreturn [{ json: { ...original, obrasCache: activas } }];"
+      },
+      "id": "b96c0318-46bf-4cd3-b433-e54f52ea4b51",
+      "name": "Guardar Cache Obras",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4608,
+        -1968
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4df2b09c-c0e5-4ba6-9edd-17edc6d355ea",
+      "name": "Obras Resueltas",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4864,
+        -2048
+      ]
     }
   ],
+  "pinData": {},
   "connections": {
     "Execute Workflow Trigger": {
-      "main": [[{ "node": "Leer Categorias", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Cache Categorias?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Leer Categorias": {
-      "main": [[{ "node": "Leer Obras", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Guardar Cache Categorias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Leer Obras": {
-      "main": [[{ "node": "Leer Gastos", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Guardar Cache Obras",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Leer Gastos": {
-      "main": [[{ "node": "Procesar paso", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Procesar paso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Procesar paso": {
-      "main": [[{ "node": "¿Guardar en Gastos?", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "¿Guardar en Gastos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "¿Guardar en Gastos?": {
       "main": [
-        [{ "node": "Append Gastos", "type": "main", "index": 0 }],
-        [{ "node": "Guardar Estado", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Append Gastos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Guardar Estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Append Gastos": {
-      "main": [[{ "node": "Guardar Estado", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Guardar Estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Guardar Estado": {
-      "main": [[{ "node": "Enviar mensaje", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Armar payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar payload": {
+      "main": [
+        [
+          {
+            "node": "Enviar Mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache Categorias?": {
+      "main": [
+        [
+          {
+            "node": "¿Categorias fresca?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Categorias fresca?": {
+      "main": [
+        [
+          {
+            "node": "Categorias Resueltas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Leer Categorias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar Cache Categorias": {
+      "main": [
+        [
+          {
+            "node": "Categorias Resueltas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Categorias Resueltas": {
+      "main": [
+        [
+          {
+            "node": "Cache Obras?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cache Obras?": {
+      "main": [
+        [
+          {
+            "node": "¿Obras fresca?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Obras fresca?": {
+      "main": [
+        [
+          {
+            "node": "Obras Resueltas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Leer Obras",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar Cache Obras": {
+      "main": [
+        [
+          {
+            "node": "Obras Resueltas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obras Resueltas": {
+      "main": [
+        [
+          {
+            "node": "Leer Gastos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
+  "active": true,
   "settings": {
-    "executionOrder": "v1"
-  }
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "5233e096-6ac9-4101-a739-b18a877e9712",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d138e38d5ae90fcea9b5177de1f7a06e8dbfa47ef364fea9f2b0bf80ebb8dd10"
+  },
+  "nodeGroups": [],
+  "id": "v5lnGgtbCHWI3r69",
+  "tags": []
 }
